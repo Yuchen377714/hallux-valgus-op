@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hallux Valgus 手術報告產生器</title>
+<meta name="description" content="只填入患側、HVA、IMA 和 1st MP coverage 即可生成固定英文手術報告。">
+<style>
+:root{--bg:#f3f5f5;--ink:#182426;--muted:#647073;--border:#dce3e2;--accent:#12685e;--accent-soft:#e7f3ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 -apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--border);padding:21px 22px}.top{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}.brand{font-weight:800;font-size:.86rem;letter-spacing:.08em;color:var(--accent)}h1{font-size:clamp(1.38rem,3vw,1.78rem);line-height:1.25;margin:5px 0 0}
+main{max-width:1100px;margin:auto;padding:20px 22px 44px;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px;align-items:start}.card{background:#fff;border:1px solid var(--border);padding:18px;border-radius:12px;box-shadow:0 1px 2px #18242608;margin-bottom:14px}h2{font-size:1.06rem;margin:0 0 12px}h3{font-size:.9rem;margin:0;font-weight:750}
+.note{font-size:.8rem;color:var(--muted);margin:8px 0 0}.field-title{font-size:.9rem;font-weight:700;color:#344549;margin:0 0 6px}.codes{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}.code{background:#edf2f1;border-radius:6px;padding:6px 11px;font:750 .91rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#183e3a;white-space:nowrap}
+button{font:650 .93rem/1.4 inherit;font-family:inherit;font-weight:650;cursor:pointer;background:#fff;border:1px solid #cbd7d5;border-radius:8px;padding:10px 12px;min-height:44px;color:var(--ink)}button:hover{background:#eef4f2}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:disabled{opacity:.43;cursor:not-allowed}.small{font-size:.84rem;min-height:36px;padding:6px 10px}.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:16px}.tabs button{font-size:.9rem;padding:8px 5px}.tabs button.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+fieldset{padding:0;border:0;margin:0 0 14px}.side{display:grid;grid-template-columns:1fr 1fr;gap:8px}.side label{position:relative}.side input{position:absolute;opacity:0;pointer-events:none}.side span{display:block;font-weight:750;border:1px solid #cbd7d5;padding:11px 8px;border-radius:8px;text-align:center;cursor:pointer}.side input:checked+span{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.side input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;min-width:0}.wide{grid-column:1/-1}input[type=number]{width:100%;min-width:0;height:46px;font-size:1rem;border:1px solid #cbd7d5;border-radius:8px;padding:10px 12px;background:#fff;color:var(--ink)}.button-primary{background:#1b3333;border-color:#1b3333;color:white;font-size:1rem}.button-primary:hover{background:#0d5b51}
+.generate{width:100%;margin-top:16px;min-height:48px}.status{min-height:20px;margin-top:9px;font-size:.87rem;color:var(--accent);font-weight:700}.error{color:#a14928}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.output-label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:15px 0 6px}
+textarea{display:block;width:100%;border:1px solid var(--border);border-radius:8px;background:#f9fbfa;color:#192e2a;font:0.88rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:12px;resize:vertical;white-space:pre-wrap}textarea:focus{background:white}.copy-all{margin-top:14px;width:100%}
+.result{scroll-margin-top:12px}.help{background:#fff8e9;border:1px solid #e8dcc0;color:#75531f;padding:10px;border-radius:8px;font-size:.85rem;margin:0 0 12px}
+@media(max-width:760px){main{display:block;padding:14px}header{padding:17px 14px}.card{padding:16px}.top{align-items:start}.output-label{margin-top:12px}textarea{font-size:.91rem}.result{scroll-margin-top:6px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">語誠 ORTHO</div><h1>Hallux Valgus 手術報告產生器</h1></div><button type="button" class="small" id="clear">清空</button></div></header>
+<main>
+<div>
+<section class="card">
+<h2>固定手術碼</h2>
+<div class="field-title">第一手術野</div>
+<div class="codes"><span class="code">64133C</span><span class="code">64197C</span><span class="code">64240B</span></div>
+<div class="field-title">第二手術野</div>
+<div class="codes" style="margin-bottom:0"><span class="code">S46-222</span></div>
+<p class="note">依提供的病例範例列出，正式使用前請核對院內規則。</p>
+</section>
+<section class="card">
+<h2>手術資料</h2>
+<div class="tabs" role="group" aria-label="固定術式範本">
+<button type="button" data-template="base" class="active" aria-pressed="true">第 1 趾</button>
+<button type="button" data-template="second" aria-pressed="false">第 1＋2 趾</button>
+<button type="button" data-template="fifth" aria-pressed="false">第 1＋5 趾</button>
+</div>
+<form id="reportForm" autocomplete="off" novalidate>
+<fieldset><legend class="field-title">患側</legend><div class="side">
+<label><input type="radio" name="side" value="Left" aria-label="左腳"><span>左腳 Left</span></label>
+<label><input type="radio" name="side" value="Right" aria-label="右腳"><span>右腳 Right</span></label>
+</div></fieldset>
+<div class="fields">
+<label class="field"><span class="field-title">HVA (°)</span><input id="hva" type="number" step="any" inputmode="decimal" placeholder="36"></label>
+<label class="field"><span class="field-title">IMA (°)</span><input id="ima" type="number" step="any" inputmode="decimal" placeholder="15"></label>
+<label class="field wide"><span class="field-title">1st MP coverage (%) — less than</span><input id="coverage" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="60"></label>
+</div>
+<button id="generate" type="submit" class="button-primary generate">產生報告</button>
+<div id="formStatus" class="status" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="help">此瀏覽器未啟用 JavaScript，請用 Safari 或 Chrome 開啟此網址。</p></noscript>
+</section>
+</div>
+<section class="card result" id="result">
+<div class="head-row"><h2 style="margin:0">英文手術報告</h2></div>
+<p class="note" style="margin-bottom:12px">完成資料後即時更新；也可以直接按「產生報告」。</p>
+<div class="help" id="hint">尚未完成四項資料。填寫後，完整英文報告會顯示在此。</div>
+<div class="output-label"><h3>手術說明</h3><button type="button" class="small" id="copyProcedure" disabled>複製</button></div>
+<textarea id="procedure" rows="5" aria-label="手術說明" spellcheck="false" placeholder="英文手術說明將顯示於此"></textarea>
+<div class="output-label"><h3>OP Finding</h3><button type="button" class="small" id="copyFinding" disabled>複製</button></div>
+<textarea id="finding" rows="16" aria-label="OP Finding" spellcheck="false" placeholder="英文 OP Finding 將顯示於此"></textarea>
+<p class="note">固定範本依原始三份病例設定；請先核對並修正不符合本次手術的發現，再複製正式紀錄。輸入內容不會上傳或保存。</p>
+<button type="button" class="button-primary copy-all" id="copyAll" disabled>複製完整報告</button>
+<div id="copyStatus" class="status" role="status" aria-live="polite"></div>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+function el(id){return document.getElementById(id)}
+var form=el('reportForm');
+var templates={
+ base:{extra:'',associated:'No',osteoporosis:'No',block:'Popliteal nerve block'},
+ second:{extra:"2ND TOE WEIL'S OSTEOTOMY & SCREW FIXATION WITH MIDDLE PHALANGES OSTEOTOMY",associated:'No',osteoporosis:'Yes',block:'Popliteal nerve block'},
+ fifth:{extra:'5TH TOE CORRECTIVE OSTEOTOMY & SCREW FIXATION',associated:'Yes 5th varus toe',osteoporosis:'Yes',block:'NERVE BLOCK of popliteal regional nerve and sciatic nerve'}
+};
+var current='base';
+function read(){
+ var side=form.querySelector('input[name="side"]:checked');
+ return {side:side?side.value:'',hva:el('hva').value.trim(),ima:el('ima').value.trim(),coverage:el('coverage').value.trim()};
+}
+function missing(data){
+ var absent=[];
+ if(!data.side)absent.push('患側');
+ if(data.hva===''||!isFinite(Number(data.hva)))absent.push('HVA');
+ if(data.ima===''||!isFinite(Number(data.ima)))absent.push('IMA');
+ if(data.coverage===''||!isFinite(Number(data.coverage))||Number(data.coverage)<0||Number(data.coverage)>100)absent.push('coverage（0–100%）');
+ return absent;
+}
+function build(d){
+ var t=templates[current],s=d.side;
+ var base=s+' FOOT, 1ST MTS VALGUS OSTEOTOMY & SCREWS FIXATION, LATERAL CAPSULOTOMY & ADD-COMPLEX RELEASE;';
+ var procedures=[base];if(t.extra)procedures.push(t.extra);
+ var details=[
+ s+' foot severe hallux valgus',
+ s+' HVA : '+d.hva+' degrees',
+ s+' IMA : '+d.ima+' degrees',
+ s+' 1st MP coverage of less than '+d.coverage+'%.',
+ 'Associated surgical correction deformity: '+t.associated,
+ 'Osteoporosis: '+t.osteoporosis,
+ 'Family factor: No',
+ 'SEVERE TIGHTNESS OF ADD-COMPLEX WITH SHORTENING OF FLEXORS WHICH WAS RELEASED PLANTARLY AND LONGITUDINALLY.',
+ 'DEEP GROOVE IN PLANTAR SURFACE OF 1ST MTH FOR SESAMOID TO FIT.',
+ 'LATERAL SHIFT OF 1ST MTH FOR 8-9 MM, AND FIXED WITH TWO MINI-SCREWS.',
+ 'NO COMPLETE DORSAL SUBLUXATION OF 2ND MP JOINT TO CAUSE THE PLANTAR CALLOSITY AND THE BIG TOE CROSS-OVER DEFORMITY'
+ ];
+ return {
+ procedure:procedures.concat([t.block]).map(function(line){return '. '+line}).join('\n'),
+ finding:'OP PROCEDURE:\n'+procedures.join('\n')+'\n\nOPERATION FINDING:\n'+details.join('\n')
+ };
+}
+function copyButtons(enabled){['copyProcedure','copyFinding','copyAll'].forEach(function(id){el(id).disabled=!enabled})}
+function setStatus(msg,err){el('formStatus').textContent=msg;el('formStatus').classList.toggle('error',!!err)}
+function generate(explicit){
+ var d=read(),m=missing(d);
+ el('copyStatus').textContent='';
+ if(m.length){
+   el('procedure').value='';el('finding').value='';copyButtons(false);
+   el('hint').hidden=false;el('hint').textContent='請完成：'+m.join('、')+'。';
+   setStatus(explicit?'尚未填妥：'+m.join('、'):'',explicit);return false;
+ }
+ var report=build(d);el('procedure').value=report.procedure;el('finding').value=report.finding;
+ el('hint').hidden=true;copyButtons(true);setStatus('已產生英文報告。',false);
+ if(explicit){el('result').scrollIntoView({behavior:'smooth',block:'start'})}
+ return true;
+}
+function setTemplate(name){
+ current=name;
+ var buttons=document.querySelectorAll('[data-template]');
+ for(var i=0;i<buttons.length;i++){var b=buttons[i],active=b.getAttribute('data-template')===name;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active?'true':'false')}
+ generate(false);
+}
+function fallbackCopy(s){
+ var temp=document.createElement('textarea');temp.value=s;temp.style.position='fixed';temp.style.opacity='0';document.body.appendChild(temp);
+ temp.focus();temp.select();temp.setSelectionRange(0,temp.value.length);
+ var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(temp);
+ return ok;
+}
+function copy(s){
+ function say(ok){el('copyStatus').textContent=ok?'已複製至剪貼簿。':'無法自動複製，請直接長按報告文字選取複製。'}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(s).then(function(){say(true)},function(){say(fallbackCopy(s))});
+ }else say(fallbackCopy(s));
+}
+form.addEventListener('submit',function(e){e.preventDefault();generate(true)});
+form.addEventListener('input',function(){generate(false)});
+form.addEventListener('change',function(){generate(false)});
+Array.prototype.forEach.call(document.querySelectorAll('[data-template]'),function(btn){btn.addEventListener('click',function(){setTemplate(btn.getAttribute('data-template'))})});
+el('copyProcedure').addEventListener('click',function(){copy(el('procedure').value)});
+el('copyFinding').addEventListener('click',function(){copy(el('finding').value)});
+el('copyAll').addEventListener('click',function(){copy('手術說明:\n'+el('procedure').value+'\n\nOP Finding:\n'+el('finding').value)});
+el('clear').addEventListener('click',function(){form.reset();setTemplate('base');setStatus('',false)});
+generate(false);
+})();
+</script>
+</body>
+</html>
